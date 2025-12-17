@@ -1,0 +1,212 @@
+## YAML Template.
+---
+
+# ================================================================
+# Security Platform - Complete Configuration
+# ================================================================
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: security-platform
+  
+  # ============================================================
+  # DATABASE CONFIGURATION (H2 for Development)
+  # ============================================================
+  datasource:
+    url: jdbc:h2:mem:securitydb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  # ============================================================
+  # JPA / HIBERNATE CONFIGURATION
+  # ============================================================
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update  # Options: create, update, validate, none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+  
+  # ============================================================
+  # H2 CONSOLE (Development Only)
+  # ============================================================
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+      settings:
+        web-allow-others: false
+
+# ================================================================
+# SECURITY CONFIGURATION
+# ================================================================
+security:
+  
+  # JWT Settings
+  jwt:
+    issuer: "security-platform"
+    expiration: 60  # Access token expiration in minutes (60 = 1 hour)
+  
+  # Keycloak Settings (if using Keycloak)
+  keycloak:
+    serverUrl: "http://localhost:8180"
+    realm: "security-platform"
+    clientId: "backend-service"
+    clientSecret: "your-client-secret-here"  # CHANGE THIS!
+  
+  # CORS Settings (for frontend)
+  cors:
+    allowedOrigins:
+      - "http://localhost:3000"   # React
+      - "http://localhost:4200"   # Angular
+      - "http://localhost:8081"   # Vue
+    allowedMethods:
+      - GET
+      - POST
+      - PUT
+      - DELETE
+      - PATCH
+      - OPTIONS
+    allowedHeaders:
+      - "*"
+
+# ================================================================
+# KEYCLOAK CONFIGURATION (OAuth2 Resource Server)
+# ================================================================
+keycloak:
+  realm: security-platform
+  auth-server-url: http://localhost:8180
+  resources:
+    client-id: backend-service
+
+# ================================================================
+# LOGGING CONFIGURATION
+# ================================================================
+logging:
+  level:
+    root: INFO
+    com.eya.securityplatform: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.web: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%logger{36}] - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%logger{36}] - %msg%n"
+  
+  file:
+    name: logs/security-platform.log
+    max-size: 10MB
+    max-history: 30
+    total-size-cap: 1GB
+
+# ================================================================
+# ACTUATOR ENDPOINTS (Health Checks, Metrics)
+# ================================================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+# ================================================================
+# PRODUCTION PROFILE (application-prod.yml)
+# ================================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  # Production Database (PostgreSQL)
+  datasource:
+    url: jdbc:postgresql://localhost:5432/security_platform
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:your-password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+  
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate  # NEVER use 'update' in production!
+    show-sql: false
+  
+  h2:
+    console:
+      enabled: false  # Disable H2 console in production
+
+security:
+  jwt:
+    issuer: "security-platform"
+    expiration: 30  # Shorter token lifetime in production (30 minutes)
+  
+  keycloak:
+    serverUrl: ${KEYCLOAK_URL:https://keycloak.yourcompany.com}
+    realm: ${KEYCLOAK_REALM:security-platform}
+    clientId: ${KEYCLOAK_CLIENT_ID:backend-service}
+    clientSecret: ${KEYCLOAK_CLIENT_SECRET}
+  
+  cors:
+    allowedOrigins:
+      - ${FRONTEND_URL:https://app.yourcompany.com}
+
+logging:
+  level:
+    root: WARN
+    com.eya.securityplatform: INFO
+    org.springframework.security: WARN
+  file:
+    name: /var/log/security-platform/application.log
+
+# ================================================================
+# DEVELOPMENT PROFILE (application-dev.yml)
+# ================================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    com.eya.securityplatform: DEBUG
+    org.springframework.security: DEBUG
+
+# ================================================================
+# TEST PROFILE (application-test.yml)
+# ================================================================
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+logging:
+  level:
+    com.eya.securityplatform: DEBUG
