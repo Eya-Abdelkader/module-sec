@@ -83,9 +83,17 @@ public class KeycloakConfig {
                 .anyRequest().authenticated()
             )
             
-            // Configure OAuth2 Resource Server with Keycloak
+            .oauth2Login(oauth2 -> oauth2
+                .loginPage("/oauth2/authorization/keycloak")
+                .defaultSuccessUrl("/api/auth/success", true)
+                .failureUrl("/api/auth/failure")
+            )
             .oauth2ResourceServer(oauth2 -> oauth2
-                .jwt(jwt -> jwt.decoder(jwtDecoder()))
+                  .jwt(jwt -> {
+                // Spring will automatically inject the JwtDecoder bean
+                // No need to explicitly call jwtDecoder()
+            })
+        
             );
             
             // Optional: Add custom filters if you have them
@@ -93,6 +101,7 @@ public class KeycloakConfig {
         
         return http.build();
     }
+   
 
     // ============================================================
     // 3. CORS CONFIGURATION (from second class)

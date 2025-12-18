@@ -55,65 +55,45 @@ spring:
 # ================================================================
 security:
   
-  # JWT Settings
-  jwt:
-    issuer: "security-platform"
-    expiration: 60  # Access token expiration in minutes (60 = 1 hour)
+  oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: backend-service
+            client-secret: "1929a85b-e856-4f00-980f-19f205977697"  # Your actual secret
+            scope: openid, profile, email, roles
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            client-name: Keycloak
+            
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8180/realms/security-platform  # ← FIXED: 8180
+            user-name-attribute: preferred_username
   
-  # Keycloak Settings (if using Keycloak)
+  # Keycloak Settings (Fixed)
   keycloak:
-    serverUrl: "http://localhost:8180"
+    serverUrl: "http://localhost:8180"  # ← FIXED: 8180
     realm: "security-platform"
     clientId: "backend-service"
-    clientSecret: "your-client-secret-here"  # CHANGE THIS!
-  
-  # CORS Settings (for frontend)
-  cors:
-    allowedOrigins:
-      - "http://localhost:3000"   # React
-      - "http://localhost:4200"   # Angular
-      - "http://localhost:8081"   # Vue
-    allowedMethods:
-      - GET
-      - POST
-      - PUT
-      - DELETE
-      - PATCH
-      - OPTIONS
-    allowedHeaders:
-      - "*"
+    clientSecret: "1929a85b-e856-4f00-980f-19f205977697"  # Your actual secret
 
 # ================================================================
-# KEYCLOAK CONFIGURATION (OAuth2 Resource Server)
+# KEYCLOAK CONFIGURATION (Fixed)
 # ================================================================
 keycloak:
   realm: security-platform
-  auth-server-url: http://localhost:8180
+  auth-server-url: http://localhost:8180  # ← FIXED: 8180
   resources:
     client-id: backend-service
 
-# ================================================================
-# LOGGING CONFIGURATION
-# ================================================================
-logging:
-  level:
-    root: INFO
-    com.eya.securityplatform: DEBUG
-    org.springframework.security: DEBUG
-    org.springframework.web: INFO
-    org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
-  
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%logger{36}] - %msg%n"
-    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%logger{36}] - %msg%n"
-  
-  file:
-    name: logs/security-platform.log
-    max-size: 10MB
-    max-history: 30
-    total-size-cap: 1GB
-
+# CORS Settings (Fixed)
+cors:
+  allowedOrigins:
+    - "http://localhost:3000"   # React
+    - "http://localhost:4200"   # Angular
+    - "http://localhost:8081"   # Vue
+    - "http://localhost:8080"   # Your Spring Boot (8080 is correct here!)
 # ================================================================
 # ACTUATOR ENDPOINTS (Health Checks, Metrics)
 # ================================================================
@@ -152,23 +132,8 @@ spring:
   
   h2:
     console:
-      enabled: false  # Disable H2 console in production
-
-security:
-  jwt:
-    issuer: "security-platform"
-    expiration: 30  # Shorter token lifetime in production (30 minutes)
-  
-  keycloak:
-    serverUrl: ${KEYCLOAK_URL:https://keycloak.yourcompany.com}
-    realm: ${KEYCLOAK_REALM:security-platform}
-    clientId: ${KEYCLOAK_CLIENT_ID:backend-service}
-    clientSecret: ${KEYCLOAK_CLIENT_SECRET}
-  
-  cors:
-    allowedOrigins:
-      - ${FRONTEND_URL:https://app.yourcompany.com}
-
+      enabled: false  # Disable H2 console in production 
+      
 logging:
   level:
     root: WARN
